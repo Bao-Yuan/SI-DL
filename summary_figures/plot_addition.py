@@ -19,7 +19,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-ROOT = Path("/Users/baoyuan/Desktop/SI-DL")
+OUT_DIR = Path(__file__).resolve().parent
+ROOT = OUT_DIR.parent
 
 
 def fit_gpr(x: np.ndarray, y: np.ndarray, random_state: int, n_restarts: int = 8) -> tuple[object, float]:
@@ -161,9 +162,9 @@ def main() -> None:
     ax.text(-0.13, 1.04, "(d)", transform=ax.transAxes, fontsize=19, fontweight="bold", va="bottom", ha="left")
 
     fig.tight_layout(w_pad=1.6, h_pad=1.6)
-    fig.savefig(ROOT / "Addition.png", dpi=260, bbox_inches="tight", facecolor="white")
-    fig.savefig(ROOT / "Addition.pdf", bbox_inches="tight", facecolor="white")
-    fig.savefig(ROOT / "Addition.eps", format="eps", bbox_inches="tight", facecolor="white")
+    fig.savefig(OUT_DIR / "Addition.png", dpi=260, bbox_inches="tight", facecolor="white")
+    fig.savefig(OUT_DIR / "Addition.pdf", bbox_inches="tight", facecolor="white")
+    fig.savefig(OUT_DIR / "Addition.eps", format="eps", bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print("Saved compact Addition.png / .pdf / .eps")
 

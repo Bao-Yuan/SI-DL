@@ -12,7 +12,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-ROOT = Path("/Users/baoyuan/Desktop/SI-DL")
+OUT_DIR = Path(__file__).resolve().parent
+ROOT = OUT_DIR.parent
 sys.path.insert(0, str(ROOT / "SI-DL-main"))
 import SI_DL
 
@@ -151,9 +152,9 @@ def main() -> None:
         )
         print(f"{tag} {title:34s}: h*={h_opt:.4f}, min_norm_cv_mse={norm_mse[idx_opt]:.3e}")
 
-    fig.savefig(ROOT / "cv_bandwidth_all7.png", dpi=260, bbox_inches="tight", facecolor="white")
-    fig.savefig(ROOT / "cv_bandwidth_all7.pdf", bbox_inches="tight", facecolor="white")
-    fig.savefig(ROOT / "cv_bandwidth_all7.eps", format="eps", bbox_inches="tight", facecolor="white")
+    fig.savefig(OUT_DIR / "cv_bandwidth_all7.png", dpi=260, bbox_inches="tight", facecolor="white")
+    fig.savefig(OUT_DIR / "cv_bandwidth_all7.pdf", bbox_inches="tight", facecolor="white")
+    fig.savefig(OUT_DIR / "cv_bandwidth_all7.eps", format="eps", bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print("Saved cv_bandwidth_all7.png / .pdf / .eps")
 

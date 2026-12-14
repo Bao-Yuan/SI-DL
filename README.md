@@ -54,7 +54,7 @@ Key properties:
 | Pipe flow | Colebrook–White equation (2D basis invariance) | 10,000 | [colebrook.ipynb](Colebrook/colebrook.ipynb) | [csv](Colebrook/csv/) | [Fig. 6](Colebrook/figures/topview.png) |
 | Pipe flow | Nikuradse rough-pipe experimental dataset | 436 | [nikuradse.ipynb](Nikuradse/nikuradse.ipynb) | [data](Nikuradse/data/) · [csv](Nikuradse/csv/) | [Fig. 7](Nikuradse/figures/nikuradse_4panel.png) |
 | Dynamical system | Malkus–Howard–Lorenz chaotic waterwheel | 10,000 | [malkus.ipynb](Malkus/malkus.ipynb) | [csv](Malkus/csv/) | Table IV |
-| Additional cases | Rayleigh · Blasius · Rayleigh–Bénard · MHD | 182–1,000 | [rayleigh](Rayleigh/rayleigh.ipynb) · [blasius](Blasius/blasius.ipynb) · [benard](Benard/benard.ipynb) · [mhd](MHD/mhd.ipynb) | [Rayleigh](Rayleigh/) · [Blasius](Blasius/) · [Benard](Benard/) · [MHD](MHD/) | [Fig. 8](Addition.png) |
+| Additional cases | Rayleigh · Blasius · Rayleigh–Bénard · MHD | 182–1,000 | [rayleigh](Rayleigh/rayleigh.ipynb) · [blasius](Blasius/blasius.ipynb) · [benard](Benard/benard.ipynb) · [mhd](MHD/mhd.ipynb) | [Rayleigh](Rayleigh/) · [Blasius](Blasius/) · [Benard](Benard/) · [MHD](MHD/) | [Fig. 8](summary_figures/Addition.png) |
 
 ![Validation on the Nikuradse rough-pipe dataset](Nikuradse/figures/nikuradse_4panel.png)
 
