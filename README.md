@@ -8,7 +8,7 @@ School of Engineering Sciences, University of Chinese Academy of Sciences
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-536e70?style=flat-square)](SI-DL-main/requirements.txt)
 [![Core code](https://img.shields.io/badge/Core-SI__DL.py-087f8c?style=flat-square)](SI-DL-main/SI_DL.py)
-[![Benchmarks](https://img.shields.io/badge/Benchmarks-9_cases-245b78?style=flat-square)](#benchmarks)
+[![Benchmarks](https://img.shields.io/badge/Benchmarks-8_cases-245b78?style=flat-square)](#benchmarks)
 
 [Overview](#research-overview) · [Method](#method) · [Benchmarks](#benchmarks) · [Run locally](#run-locally) · [Citation](#citation)
 
@@ -34,29 +34,27 @@ By the law of total variance, maximizing the Sobol index is equivalent to minimi
 \frac{\mathcal{E}_{\min}(\boldsymbol{\Pi}_A)}{\mathrm{Var}(\Pi_0)} = 1 - S_{\Pi_0}(\boldsymbol{\Pi}_A)
 ```
 
-Key properties of the framework:
+Key properties:
 
-- **Model-free and objective criterion:** candidate dimensionless groups are assessed without prescribing a surrogate model class, and the Sobol index is invariant under invertible reparametrizations of the candidate input group.
-- **Direct link to attainable $L^2$ error:** provides an exact characterization of the minimum achievable $L^2$ error, avoiding the loose lower bound of mutual-information-based methods under non-Gaussian or heteroscedastic residuals.
-- **Nonparametric estimation and robustness:** estimates the conditional expectation with a leave-one-out Gaussian-kernel smoother (5-fold cross-validated bandwidth) and a covariance-based Sobol estimator, with a Tukey biweight reweighting extension for outliers.
-- **Incremental dimension selection:** determines the required reduced dimension $c$ from incremental Sobol-score saturation in both noise-free and noisy settings.
+- **Model-free & invariant:** requires no prescribed regression model and is invariant under invertible input reparametrizations.
+- **Exact $L^2$ error link:** directly gives the minimum attainable $L^2$ prediction error rather than a loose lower bound.
+- **Efficient & robust:** uses a cross-validated leave-one-out Gaussian-kernel smoother with a Tukey biweight extension for outliers.
+- **Dimension selection:** determines the reduced dimension $c$ via incremental Sobol-score saturation under noise.
 
 ![Performance comparison on the mathematical example](Mathematical%20Example/combined_model_error_robustness.png)
 
 ## Benchmarks
 
-| Category | Case | Samples | Code / Notebook | Data & CSV | Figure |
+| Category | Case | Samples | Notebook | Data & CSV | Figure |
 |---|---|---:|---|---|---|
-| Mathematical | $u(x,y) = \sin(x+y)$ (error, sample size, noise) | 500 | [plot_combined_summary.py](Mathematical%20Example/plot_combined_summary.py) | [Mathematical Example](Mathematical%20Example/) | [Fig. 1](Mathematical%20Example/combined_model_error_robustness.png) |
-| Mathematical | Heteroscedastic Gaussian noise ($\alpha = 0, 5$) | 500 | [run_experiment.py](Mathematical%20Example/heteroscedastic/run_experiment.py) | [csv](Mathematical%20Example/heteroscedastic/csv/) | [Fig. 2](Mathematical%20Example/heteroscedastic/figures/comparison_true_direction.png) |
-| Mathematical | Outlier robustness (0%–10% outliers) | 500 | [run_outliers_experiment.py](Mathematical%20Example/outliers/run_outliers_experiment.py) | [csv](Mathematical%20Example/outliers/csv/) | [Fig. 3](Mathematical%20Example/outliers/outliers.png) |
-| Engineering | Laser keyhole melting + 1,000-resample bootstrap | 90 | [keyhole.ipynb](Keyhole/keyhole.ipynb) · [bootstrap_keyhole.py](Keyhole/bootstrap_keyhole.py) | [data](Keyhole/data/) · [csv](Keyhole/csv/) | [Fig. 5](Keyhole/figures/bootstrap_intervals.png) |
-| Pipe flow | Colebrook–White equation (2D basis invariance) | 10,000 | [colebrook.ipynb](Colebrook/colebrook.ipynb) · [plot_topview.py](Colebrook/plot_topview.py) | [csv](Colebrook/csv/) | [Fig. 6](Colebrook/figures/topview.png) |
-| Pipe flow | Nikuradse rough-pipe experimental dataset | 436 | [run_nikuradse.py](Nikuradse/run_nikuradse.py) · [plot_nikuradse_4panel.py](Nikuradse/plot_nikuradse_4panel.py) | [data](Nikuradse/data/) · [csv](Nikuradse/csv/) | [Fig. 7](Nikuradse/figures/nikuradse_4panel.png) |
+| Mathematical | $u(x,y) = \sin(x+y)$ (error, sample size, noise) | 500 | [model_error](Mathematical%20Example/model_error/model_error.ipynb) · [sample_size](Mathematical%20Example/sample_size/sample_size.ipynb) · [noise](Mathematical%20Example/noise/noise.ipynb) | [Mathematical Example](Mathematical%20Example/) | [Fig. 1](Mathematical%20Example/combined_model_error_robustness.png) |
+| Mathematical | Heteroscedastic Gaussian noise ($\alpha = 0, 5$) | 500 | [heteroscedastic.ipynb](Mathematical%20Example/heteroscedastic/heteroscedastic.ipynb) | [csv](Mathematical%20Example/heteroscedastic/csv/) | [Fig. 2](Mathematical%20Example/heteroscedastic/figures/comparison_true_direction.png) |
+| Mathematical | Outlier robustness (0%–10% outliers) | 500 | [outliers.ipynb](Mathematical%20Example/outliers/outliers.ipynb) | [csv](Mathematical%20Example/outliers/csv/) | [Fig. 3](Mathematical%20Example/outliers/outliers.png) |
+| Engineering | Laser keyhole melting + bootstrap uncertainty | 90 | [keyhole.ipynb](Keyhole/keyhole.ipynb) | [data](Keyhole/data/) · [csv](Keyhole/csv/) | [Fig. 5](Keyhole/figures/bootstrap_intervals.png) |
+| Pipe flow | Colebrook–White equation (2D basis invariance) | 10,000 | [colebrook.ipynb](Colebrook/colebrook.ipynb) | [csv](Colebrook/csv/) | [Fig. 6](Colebrook/figures/topview.png) |
+| Pipe flow | Nikuradse rough-pipe experimental dataset | 436 | [nikuradse.ipynb](Nikuradse/nikuradse.ipynb) | [data](Nikuradse/data/) · [csv](Nikuradse/csv/) | [Fig. 7](Nikuradse/figures/nikuradse_4panel.png) |
 | Dynamical system | Malkus–Howard–Lorenz chaotic waterwheel | 10,000 | [malkus.ipynb](Malkus/malkus.ipynb) | [csv](Malkus/csv/) | Table IV |
-| Additional cases | Rayleigh · Blasius · Rayleigh–Bénard · MHD | 182–1,000 | [plot_addition.py](plot_addition.py) | [Rayleigh](Rayleigh/) · [Blasius](Blasius/) · [Benard](Benard/) · [MHD](MHD/) | [Fig. 8](Addition.png) |
-| Appendix B | Sobol-index estimator comparison (Gaussian kernel, KNN, KRR) | 50–5,000 | [compare_estimators.py](estimator_comparison/compare_estimators.py) | [csv](estimator_comparison/estimator_comparison.csv) | [Fig. 9](estimator_comparison/estimator_comparison.png) |
-| Appendix C | 5-fold CV bandwidth selection across all physical benchmarks | — | [plot_cv_bandwidth_all7.py](plot_cv_bandwidth_all7.py) | Table VI | [Fig. 10](cv_bandwidth_all7.png) |
+| Additional cases | Rayleigh · Blasius · Rayleigh–Bénard · MHD | 182–1,000 | [rayleigh](Rayleigh/rayleigh.ipynb) · [blasius](Blasius/blasius.ipynb) · [benard](Benard/benard.ipynb) · [mhd](MHD/mhd.ipynb) | [Rayleigh](Rayleigh/) · [Blasius](Blasius/) · [Benard](Benard/) · [MHD](MHD/) | [Fig. 8](Addition.png) |
 
 ![Validation on the Nikuradse rough-pipe dataset](Nikuradse/figures/nikuradse_4panel.png)
 
@@ -88,7 +86,3 @@ Bao-Yuan Zhao, Lei Zhang, and Guowei He. *Variance-guided Dimensionless Learning
   year    = {2026}
 }
 ```
-
-## Acknowledgements
-
-This work was supported by the CAS Project for Young Scientists in Basic Research (YSBR-136) and the NSFC Excellence Research Group Program for "Multiscale Problems in Nonlinear Mechanics" (No. 12588201).
