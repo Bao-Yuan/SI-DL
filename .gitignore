@@ -1,0 +1,12 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Jupyter & macOS metadata
+.ipynb_checkpoints/
+.DS_Store
+
+# Private peer-review rebuttal materials (kept locally only)
+Rebuttal/

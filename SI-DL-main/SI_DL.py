@@ -26,7 +26,7 @@ PLOT_TITLE_FONTSIZE = 17
 PLOT_COLORBAR_FONTSIZE = 13
 
 DEFAULT_GAUSSIAN_BANDWIDTH = 0.03
-DEFAULT_BANDWIDTH_GRID = np.linspace(0.03, 0.30, 10)
+DEFAULT_BANDWIDTH_GRID = np.geomspace(0.01, 0.5, 25)
 DEFAULT_KERNEL_RADIUS_SCALE = 5.0
 DEFAULT_MIRROR_MAX_DIM = 2
 DEFAULT_LOWESS_FRAC = 2.0 / 3.0
@@ -498,26 +498,119 @@ def cross_validate_bandwidth(
         raise ValueError("bandwidths must contain positive values.")
 
     splitter = KFold(n_splits=cv, shuffle=True, random_state=random_state)
-    rows = []
-    for bandwidth in bandwidths:
-        fold_mse = []
-        for train_idx, valid_idx in splitter.split(U):
-            pred = _gaussian_kernel_predict(
-                U_train=U[train_idx],
-                Y_train=Y[train_idx],
-                U_query=U[valid_idx],
-                bandwidth=float(bandwidth),
-                standardize=standardize,
-                leave_one_out=False,
-                boundary=boundary,
-                mirror_max_dim=mirror_max_dim,
-                radius_scale=radius_scale,
+    n_bw = bandwidths.size
+    fold_mses = np.empty((cv, n_bw), dtype=float)
+    eps = np.finfo(float).eps
+    max_radius = float(radius_scale * np.max(bandwidths))
+    is_1d = U.shape[1] == 1
+
+    for fold_idx, (train_idx, valid_idx) in enumerate(splitter.split(U)):
+        U_train = U[train_idx]
+        Y_train = Y[train_idx]
+        U_query = U[valid_idx]
+        Y_valid = Y[valid_idx]
+
+        if boundary == "mirror":
+            U_fit, source_idx = mirror_augmented_samples(U_train, max_dim=mirror_max_dim)
+        else:
+            U_fit = U_train
+            source_idx = np.arange(U_train.shape[0])
+
+        if standardize:
+            scaler = StandardScaler().fit(U_train)
+            U_fit_work = scaler.transform(U_fit)
+            U_query_work = scaler.transform(U_query)
+        else:
+            U_fit_work = U_fit
+            U_query_work = U_query
+
+        Y_fit = Y_train[source_idx]
+
+        if is_1d and U_query_work.shape[0] * U_fit_work.shape[0] <= 2_500_000:
+            # Fast exact vectorized 1D path for small/medium datasets.
+            x_fit = U_fit_work[:, 0]
+            x_query = U_query_work[:, 0]
+            dists = np.abs(x_query[:, None] - x_fit[None, :])
+            fallback_k = min(max(8, 2 * U_train.shape[1] + 2), x_fit.shape[0])
+            fb_idx = np.argpartition(dists, fallback_k - 1, axis=1)[:, :fallback_k]
+            fb_dist = np.take_along_axis(dists, fb_idx, axis=1)
+            fb_y = Y_fit[fb_idx]
+
+            for bw_idx, bw in enumerate(bandwidths):
+                bw_f = float(bw)
+                rad = float(radius_scale * bw_f)
+                in_rad = dists <= rad
+                has_nb = np.any(in_rad, axis=1)
+
+                w = np.where(in_rad, np.exp(-0.5 * (dists / max(bw_f, eps)) ** 2), 0.0)
+                w_sum = np.sum(w, axis=1)
+                pred = np.empty(x_query.shape[0], dtype=float)
+
+                ok = has_nb & (w_sum > eps)
+                if np.any(ok):
+                    pred[ok] = np.einsum("ij,j->i", w[ok], Y_fit) / w_sum[ok]
+
+                zero_w = has_nb & (~ok)
+                if np.any(zero_w):
+                    counts = np.sum(in_rad[zero_w], axis=1)
+                    pred[zero_w] = np.einsum("ij,j->i", in_rad[zero_w].astype(float), Y_fit) / counts
+
+                if np.any(~has_nb):
+                    miss = ~has_nb
+                    fw = np.exp(-0.5 * (fb_dist[miss] / max(bw_f, eps)) ** 2)
+                    fw_sum = np.sum(fw, axis=1)
+                    pred_miss = np.where(
+                        fw_sum > eps,
+                        np.sum(fw * fb_y[miss], axis=1) / np.where(fw_sum > eps, fw_sum, 1.0),
+                        np.mean(fb_y[miss], axis=1),
+                    )
+                    pred[miss] = pred_miss
+
+                fold_mses[fold_idx, bw_idx] = float(np.mean((Y_valid - pred) ** 2))
+        else:
+            # General path: build neighbor indices once per fold at max_radius.
+            nn = NearestNeighbors(radius=max_radius, algorithm="auto")
+            nn.fit(U_fit_work)
+            distances, indices = nn.radius_neighbors(U_query_work, return_distance=True)
+
+            fallback_k = min(max(8, 2 * U_train.shape[1] + 2), U_fit_work.shape[0])
+            fallback_nn = NearestNeighbors(n_neighbors=fallback_k, algorithm="auto")
+            fallback_nn.fit(U_fit_work)
+            fallback_distances, fallback_indices = fallback_nn.kneighbors(
+                U_query_work,
+                return_distance=True,
             )
-            fold_mse.append(float(np.mean((Y[valid_idx] - pred) ** 2)))
+
+            n_query = U_query_work.shape[0]
+            for bw_idx, bw in enumerate(bandwidths):
+                bw_f = float(bw)
+                rad = float(radius_scale * bw_f)
+                pred = np.empty(n_query, dtype=float)
+                inv_bw = 1.0 / max(bw_f, eps)
+                for i in range(n_query):
+                    d_i = distances[i]
+                    keep = d_i <= rad
+                    if np.any(keep):
+                        row_idx = indices[i][keep]
+                        row_dist = d_i[keep]
+                    else:
+                        row_idx = fallback_indices[i]
+                        row_dist = fallback_distances[i]
+                    weights = np.exp(-0.5 * (row_dist * inv_bw) ** 2)
+                    weight_sum = float(np.sum(weights))
+                    if weight_sum <= eps:
+                        pred[i] = float(np.mean(Y_fit[row_idx]))
+                    else:
+                        pred[i] = float(np.sum(weights * Y_fit[row_idx]) / weight_sum)
+                fold_mses[fold_idx, bw_idx] = float(np.mean((Y_valid - pred) ** 2))
+
+    rows = []
+    for bw_idx, bandwidth in enumerate(bandwidths):
+        fold_mse = fold_mses[:, bw_idx]
         rows.append({
             "bandwidth": float(bandwidth),
             "cv_mse": float(np.mean(fold_mse)),
-            "cv_mse_std": float(np.std(fold_mse, ddof=1)) if len(fold_mse) > 1 else 0.0,
+            "cv_mse_std": float(np.std(fold_mse, ddof=1)) if cv > 1 else 0.0,
         })
 
     best = min(rows, key=lambda row: (row["cv_mse"], row["bandwidth"]))
@@ -794,6 +887,7 @@ def optimize_dimensionless_groups(
         bounds=de_bounds,
         maxiter=maxiter,
         popsize=popsize,
+        tol=1e-4,
         seed=seed,
         polish=polish,
         updating="immediate",

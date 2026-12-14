@@ -1,0 +1,13 @@
+{
+  "replicates": 1000,
+  "restarts": 2,
+  "bandwidth": 0.07071067811865475,
+  "seed": 20261209,
+  "maxiter": 80,
+  "popsize": 10,
+  "leave_out": "all copies of original observation",
+  "interval": "marginal percentile 90%",
+  "success_count": 1000,
+  "invalid_normalizations": 0,
+  "baseline_score": 0.973355738441828
+}

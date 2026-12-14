@@ -1,0 +1,81 @@
+method,pi_group,variable,normalized_exponent
+Known Re,pi1,u,1.0
+Known Re,pi1,rho,1.0
+Known Re,pi1,D,1.0
+Known Re,pi1,k_s,0.0
+Known Re,pi1,mu,-1.0
+Known k_s/D,pi1,u,0.0
+Known k_s/D,pi1,rho,0.0
+Known k_s/D,pi1,D,-1.0
+Known k_s/D,pi1,k_s,1.0
+Known k_s/D,pi1,mu,0.0
+"Known [Re, k_s/D]",pi1,u,1.0
+"Known [Re, k_s/D]",pi1,rho,1.0
+"Known [Re, k_s/D]",pi1,D,1.0
+"Known [Re, k_s/D]",pi1,k_s,0.0
+"Known [Re, k_s/D]",pi1,mu,-1.0
+"Known [Re, k_s/D]",pi2,u,0.0
+"Known [Re, k_s/D]",pi2,rho,0.0
+"Known [Re, k_s/D]",pi2,D,-1.0
+"Known [Re, k_s/D]",pi2,k_s,1.0
+"Known [Re, k_s/D]",pi2,mu,0.0
+SI-DL 1D DE seed0,pi1,u,0.08348683970623143
+SI-DL 1D DE seed0,pi1,rho,0.08348683970623143
+SI-DL 1D DE seed0,pi1,D,-0.9165131602937686
+SI-DL 1D DE seed0,pi1,k_s,1.0
+SI-DL 1D DE seed0,pi1,mu,-0.08348683970623143
+SI-DL 1D DE seed42,pi1,u,0.08348695402965688
+SI-DL 1D DE seed42,pi1,rho,0.08348695402965688
+SI-DL 1D DE seed42,pi1,D,-0.9165130459703431
+SI-DL 1D DE seed42,pi1,k_s,1.0
+SI-DL 1D DE seed42,pi1,mu,-0.08348695402965688
+SI-DL 1D DE seed101,pi1,u,0.08348692385167898
+SI-DL 1D DE seed101,pi1,rho,0.08348692385167898
+SI-DL 1D DE seed101,pi1,D,-0.916513076148321
+SI-DL 1D DE seed101,pi1,k_s,1.0
+SI-DL 1D DE seed101,pi1,mu,-0.08348692385167898
+SI-DL 1D DE best,pi1,u,0.08348692385167898
+SI-DL 1D DE best,pi1,rho,0.08348692385167898
+SI-DL 1D DE best,pi1,D,-0.916513076148321
+SI-DL 1D DE best,pi1,k_s,1.0
+SI-DL 1D DE best,pi1,mu,-0.08348692385167898
+SI-DL 2D DE seed0,pi1,u,0.6116464798563038
+SI-DL 2D DE seed0,pi1,rho,0.6116464798563038
+SI-DL 2D DE seed0,pi1,D,1.0
+SI-DL 2D DE seed0,pi1,k_s,-0.3883535201436963
+SI-DL 2D DE seed0,pi1,mu,-0.6116464798563038
+SI-DL 2D DE seed0,pi2,u,1.0
+SI-DL 2D DE seed0,pi2,rho,1.0
+SI-DL 2D DE seed0,pi2,D,0.16389158299782963
+SI-DL 2D DE seed0,pi2,k_s,0.8361084170021704
+SI-DL 2D DE seed0,pi2,mu,-1.0
+SI-DL 2D DE seed42,pi1,u,0.6115851147525732
+SI-DL 2D DE seed42,pi1,rho,0.6115851147525732
+SI-DL 2D DE seed42,pi1,D,1.0
+SI-DL 2D DE seed42,pi1,k_s,-0.3884148852474269
+SI-DL 2D DE seed42,pi1,mu,-0.6115851147525732
+SI-DL 2D DE seed42,pi2,u,1.0
+SI-DL 2D DE seed42,pi2,rho,1.0
+SI-DL 2D DE seed42,pi2,D,0.16419856318025988
+SI-DL 2D DE seed42,pi2,k_s,0.8358014368197401
+SI-DL 2D DE seed42,pi2,mu,-1.0
+SI-DL 2D DE seed101,pi1,u,0.6119643063086256
+SI-DL 2D DE seed101,pi1,rho,0.6119643063086256
+SI-DL 2D DE seed101,pi1,D,1.0
+SI-DL 2D DE seed101,pi1,k_s,-0.3880356936913744
+SI-DL 2D DE seed101,pi1,mu,-0.6119643063086256
+SI-DL 2D DE seed101,pi2,u,1.0
+SI-DL 2D DE seed101,pi2,rho,1.0
+SI-DL 2D DE seed101,pi2,D,0.16331603460172664
+SI-DL 2D DE seed101,pi2,k_s,0.8366839653982734
+SI-DL 2D DE seed101,pi2,mu,-1.0
+SI-DL 2D DE best,pi1,u,0.6119643063086256
+SI-DL 2D DE best,pi1,rho,0.6119643063086256
+SI-DL 2D DE best,pi1,D,1.0
+SI-DL 2D DE best,pi1,k_s,-0.3880356936913744
+SI-DL 2D DE best,pi1,mu,-0.6119643063086256
+SI-DL 2D DE best,pi2,u,1.0
+SI-DL 2D DE best,pi2,rho,1.0
+SI-DL 2D DE best,pi2,D,0.16331603460172664
+SI-DL 2D DE best,pi2,k_s,0.8366839653982734
+SI-DL 2D DE best,pi2,mu,-1.0
