@@ -1,15 +1,17 @@
-"""Generate compact, large-font 2x2 Additional Validation Cases figure (Addition.png / .pdf / .eps)
-matching the upright bold (a)-(d) style of Mathematical Example and Nikuradse figures.
-"""
+"""Five additional SI-DL cases, with three equal panels above two centered panels."""
 from __future__ import annotations
 
+import json
+import sys
 import warnings
 from pathlib import Path
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.ticker import ScalarFormatter
+from matplotlib.ticker import NullLocator, ScalarFormatter
 import numpy as np
 import pandas as pd
 from sklearn.gaussian_process import GaussianProcessRegressor
@@ -21,6 +23,9 @@ from sklearn.preprocessing import StandardScaler
 
 OUT_DIR = Path(__file__).resolve().parent
 ROOT = OUT_DIR.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from Dixit.groups import pressure_groups
 
 
 def fit_gpr(x: np.ndarray, y: np.ndarray, random_state: int, n_restarts: int = 8) -> tuple[object, float]:
@@ -56,6 +61,38 @@ def set_sci_x(ax, power: int) -> None:
     ax.xaxis.set_major_formatter(fmt)
 
 
+def wall_panel(ax):
+    """Display the 192 observations in the learned SI-DL coordinate."""
+    case = ROOT / "Dixit"
+    shown = case / "results" / "selected_h01919"
+    with np.load(shown / "predictions.npz") as p, np.load(case / "data" / "dixit_table_I.npz") as t:
+        np.testing.assert_array_equal(t["X"], p["X"])
+        np.testing.assert_array_equal(t["Y"], p["Y"])
+        groups = pressure_groups(t["dataset"], t["beta"])
+        pi, y = p["all192_SI_DL_pi"], p["Y"]
+        report = json.loads((shown / "selection.json").read_text())
+        lp = np.einsum("ij,j->i", np.log(t["X"]), report["exponents"])
+        np.testing.assert_allclose(pi, np.exp(lp), rtol=1.e-12)
+    assert len(y) == 192 and [len(g[0]) for g in groups] == [92, 69, 31]
+    ax.set_xscale("log")
+    ax.set_yscale("linear")
+    for idx, name, color, marker in groups:
+        ax.scatter(pi[idx], y[idx], color=color, marker=marker,
+                   s=46 if marker == "^" else 36, edgecolors="white", linewidths=.45,
+                   label=rf"{name}  ($n={len(idx)}$)", zorder=2)
+    ax.set_ylim(.0185, .058)
+    ax.set_yticks(np.arange(20, 56, 5) / 1000)
+    ax.set_xlabel(r"SI-DL $\Pi_1$", labelpad=4)
+    ax.set_ylabel(r"$u_\tau/U_\infty$", labelpad=4)
+    set_sci_y(ax, -2)
+    ax.yaxis.get_offset_text().set_fontsize(13.5)
+    ticks = [3, 4, 5, 6, 8, 10, 12]
+    ax.set_xticks(ticks, labels=[str(t) for t in ticks])
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor="#cbd5e1",
+              framealpha=1, handlelength=1.8, labelspacing=.26, borderpad=.38, handletextpad=.6)
+
+
 def main() -> None:
     df_ray = pd.read_csv(ROOT / "Rayleigh" / "csv" / "coordinates.csv")
     df_bla = pd.read_csv(ROOT / "Blasius" / "csv" / "coordinates.csv")
@@ -82,35 +119,38 @@ def main() -> None:
             "axes.labelsize": 18,
             "xtick.labelsize": 15,
             "ytick.labelsize": 15,
-            "legend.fontsize": 14,
+            "legend.fontsize": 13.4,
+            "ps.fonttype": 42,
+            "pdf.fonttype": 42,
         }
     )
 
-    fig, axes = plt.subplots(2, 2, figsize=(11.6, 8.8), dpi=260)
-    scatter_kw = dict(s=36, color="#1f77b4", alpha=0.75, edgecolors="white", linewidths=0.4, label="data", zorder=2)
+    fig = plt.figure(figsize=(16.4, 8.45), dpi=160)
+    grid = fig.add_gridspec(2, 6, left=.054, right=.986, bottom=.093, top=.925,
+                            wspace=.48, hspace=.45)
+    axes = [fig.add_subplot(grid[row, start:start+2])
+            for row, start in ((0,0), (0,2), (0,4), (1,1), (1,3))]
+    for ax in axes:
+        ax.set_axisbelow(True)
+        ax.grid(True, color="#e5e7eb", linewidth=.8)
+    scatter_kw = dict(s=36, color="#408bc0", edgecolors="white", linewidths=0.4, label="data", zorder=2)
 
     # (a) Rayleigh problem
-    ax = axes[0, 0]
+    ax = axes[0]
     ax.scatter(df_ray["SI-DL_log_pi1"], df_ray["u_over_U"], **scatter_kw)
     ax.set_xlabel(r"SI-DL $\log(\Pi_1)$", labelpad=4)
     ax.set_ylabel(r"$u/U$", labelpad=4)
-    ax.grid(True, color="#e5e7eb", linewidth=0.8)
     ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor="#cbd5e1", framealpha=1.0)
-    ax.set_title("Rayleigh problem", loc="center", fontsize=18.5, pad=10)
-    ax.text(-0.13, 1.03, "(a)", transform=ax.transAxes, fontsize=19, fontweight="bold", va="bottom", ha="left")
 
     # (b) Blasius boundary layer
-    ax = axes[0, 1]
+    ax = axes[1]
     ax.scatter(df_bla["SI-DL_log_pi1"], df_bla["u_over_U_noisy"], **scatter_kw)
     ax.set_xlabel(r"SI-DL $\log(\Pi_1)$", labelpad=4)
     ax.set_ylabel(r"$u/U$", labelpad=4)
-    ax.grid(True, color="#e5e7eb", linewidth=0.8)
     ax.legend(loc="upper left", frameon=True, facecolor="white", edgecolor="#cbd5e1", framealpha=1.0)
-    ax.set_title("Blasius boundary layer", loc="center", fontsize=18.5, pad=10)
-    ax.text(-0.13, 1.03, "(b)", transform=ax.transAxes, fontsize=19, fontweight="bold", va="bottom", ha="left")
 
     # (c) Rayleigh-Bénard convection (display x in raw Pi_1)
-    ax = axes[1, 0]
+    ax = axes[2]
     ben_pi = np.exp(ben_x)
     ax.scatter(ben_pi, ben_y, **scatter_kw)
     gx = np.linspace(ben_x.min(), ben_x.max(), 320).reshape(-1, 1)
@@ -121,7 +161,6 @@ def main() -> None:
     set_sci_y(ax, 3)
     ax.yaxis.get_offset_text().set_fontsize(13.5)
     ax.xaxis.get_offset_text().set_fontsize(13.5)
-    ax.grid(True, color="#e5e7eb", linewidth=0.8)
     ax.legend(loc="upper left", frameon=True, facecolor="white", edgecolor="#cbd5e1", framealpha=1.0)
     ax.text(
         0.97,
@@ -133,11 +172,9 @@ def main() -> None:
         fontsize=14,
         bbox={"boxstyle": "round,pad=0.26", "facecolor": "white", "edgecolor": "#cbd5e1", "alpha": 1.0},
     )
-    ax.set_title("Rayleigh-Bénard convection", loc="center", fontsize=18.5, pad=14)
-    ax.text(-0.13, 1.04, "(c)", transform=ax.transAxes, fontsize=19, fontweight="bold", va="bottom", ha="left")
 
     # (d) MHD power generators (display x in raw Pi_1)
-    ax = axes[1, 1]
+    ax = axes[3]
     mhd_pi = np.exp(mhd_x)
     ax.scatter(mhd_pi, mhd_y, **scatter_kw)
     gx = np.linspace(mhd_x.min(), mhd_x.max(), 320).reshape(-1, 1)
@@ -146,7 +183,6 @@ def main() -> None:
     ax.set_ylabel(r"$u\rho l/\mu$", labelpad=4)
     set_sci_y(ax, 4)
     ax.yaxis.get_offset_text().set_fontsize(13.5)
-    ax.grid(True, color="#e5e7eb", linewidth=0.8)
     ax.legend(loc="upper left", frameon=True, facecolor="white", edgecolor="#cbd5e1", framealpha=1.0)
     ax.text(
         0.97,
@@ -158,15 +194,20 @@ def main() -> None:
         fontsize=14,
         bbox={"boxstyle": "round,pad=0.26", "facecolor": "white", "edgecolor": "#cbd5e1", "alpha": 1.0},
     )
-    ax.set_title("MHD power generator", loc="center", fontsize=18.5, pad=14)
-    ax.text(-0.13, 1.04, "(d)", transform=ax.transAxes, fontsize=19, fontweight="bold", va="bottom", ha="left")
 
-    fig.tight_layout(w_pad=1.6, h_pad=1.6)
+    # (e) One representation for all 192 wall-friction observations
+    wall_panel(axes[4])
+    titles = ("Rayleigh problem", "Blasius boundary layer", "Rayleigh–Bénard convection",
+              "MHD power generator", "Turbulent skin friction")
+    for letter, title, ax in zip("abcde", titles, axes):
+        ax.set_title(title, loc="center", fontsize=18.5, pad=16)
+        ax.text(-.145, 1.06, f"({letter})", transform=ax.transAxes, fontsize=19,
+                fontweight="bold", va="bottom", ha="left")
     fig.savefig(OUT_DIR / "Addition.png", dpi=260, bbox_inches="tight", facecolor="white")
     fig.savefig(OUT_DIR / "Addition.pdf", bbox_inches="tight", facecolor="white")
     fig.savefig(OUT_DIR / "Addition.eps", format="eps", bbox_inches="tight", facecolor="white")
     plt.close(fig)
-    print("Saved compact Addition.png / .pdf / .eps")
+    print("Saved five-panel Addition.png / .pdf / .eps")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,2 @@
+-r ../SI-DL-main/requirements.txt
+ipykernel

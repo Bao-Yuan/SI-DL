@@ -1,0 +1,26 @@
+{
+  "pages": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "source_sha256": "b428044ca7a8374792f32e9831ed39859bada7843efd567278f139443f28b861",
+  "rows": 192,
+  "sets": 44,
+  "matched": 144,
+  "max_relative_X": 4.440892098500626e-16,
+  "max_relative_Y": 0.0,
+  "omitted_in_sets_1_to_30": [
+    67
+  ],
+  "held_out_sets_31_to_44": 47,
+  "max_relative_Re1_f1_check": 0.005062526315789517,
+  "integral_identity_discrepancy_above_2pct": [
+    {
+      "row": 64,
+      "dataset": 12,
+      "relative_difference": 0.4549514473917493
+    }
+  ]
+}

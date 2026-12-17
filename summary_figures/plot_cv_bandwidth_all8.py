@@ -1,12 +1,16 @@
-"""Plot 5-fold CV bandwidth selection curves for all 7 physical benchmarks in manuscript order."""
+"""Plot 5-fold CV curves. Pass --with-dixit for the revised 8-case appendix."""
 from __future__ import annotations
 
+import argparse
+import json
 import sys
 import warnings
 from pathlib import Path
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.gridspec as gridspec
 import matplotlib.pyplot as plt
 import numpy as np
@@ -18,7 +22,7 @@ sys.path.insert(0, str(ROOT / "SI-DL-main"))
 import SI_DL
 
 
-def main() -> None:
+def main(with_dixit=False) -> None:
     bws = np.geomspace(0.01, 0.5, 25)
 
     # Load 1D benchmarks (all in log_pi space)
@@ -75,6 +79,14 @@ def main() -> None:
         ("(g)", "MHD ($N=483$)", u_mh, y_mh, 43, None),
     ]
 
+    if with_dixit:
+        folder = ROOT / "Dixit" / "results" / "selected_h01919"
+        wall = json.loads((folder / "selection.json").read_text())
+        with np.load(folder / "predictions.npz") as z:
+            wall_u = np.einsum("ij,j->i", np.log(z["X"]), wall["exponents"])
+            np.testing.assert_allclose(np.exp(wall_u), z["all192_SI_DL_pi"], rtol=1.e-12)
+            cases.append(("(h)", "Turbulent skin friction ($N=192$)", wall_u, z["Y"], wall["cv_seed"], None))
+
     plt.rcParams.update(
         {
             "font.family": "STIXGeneral",
@@ -89,17 +101,11 @@ def main() -> None:
         }
     )
 
-    fig = plt.figure(figsize=(15.8, 6.9), dpi=260)
-    gs = gridspec.GridSpec(2, 8, figure=fig, wspace=0.66, hspace=0.44)
-    axes = [
-        fig.add_subplot(gs[0, 1:3]),
-        fig.add_subplot(gs[0, 3:5]),
-        fig.add_subplot(gs[0, 5:7]),
-        fig.add_subplot(gs[1, 0:2]),
-        fig.add_subplot(gs[1, 2:4]),
-        fig.add_subplot(gs[1, 4:6]),
-        fig.add_subplot(gs[1, 6:8]),
-    ]
+    fig = plt.figure(figsize=(16.8 if with_dixit else 15.8, 6.9), dpi=260)
+    gs = gridspec.GridSpec(2, 8, figure=fig, wspace=.82 if with_dixit else .66, hspace=.44)
+    top = [0, 2, 4, 6] if with_dixit else [1, 3, 5]
+    axes = [fig.add_subplot(gs[row, col:col+2])
+            for row, starts in enumerate((top, [0, 2, 4, 6])) for col in starts]
 
     for i, (ax, (tag, title, u, y, seed, h_fixed)) in enumerate(zip(axes, cases)):
         vy = float(np.var(y))
@@ -108,6 +114,9 @@ def main() -> None:
         idx_opt = int(np.argmin(norm_mse))
         h_opt = float(bws[idx_opt])
 
+        if tag == "(h)":
+            assert h_opt == wall["h"]
+            np.testing.assert_allclose(norm_mse, [v["nmse"] for v in wall["cv_curve"]], atol=1.e-12)
         ax.plot(bws, norm_mse, "-o", color="#1f77b4", ms=2.6, lw=1.25)
         ax.scatter(
             [h_opt],
@@ -115,7 +124,7 @@ def main() -> None:
             s=28,
             color="#d62728",
             zorder=5,
-            label=rf"$h^* = {h_opt:.4f}$",
+            label=(rf"$h^* = {h_opt:.5f}$" if tag == "(h)" else rf"$h^* = {h_opt:.4f}$"),
         )
         ax.axvline(h_opt, color="#ef9a9a", ls="--", lw=0.85, zorder=2)
         if h_fixed is not None:
@@ -125,7 +134,7 @@ def main() -> None:
         ax.set_yscale("log")
         ax.set_xlim(0.0085, 0.58)
         ax.set_xlabel("Bandwidth $h$")
-        if i in (0, 3):
+        if i in (0, len(top)):
             ax.set_ylabel("5-fold CV norm. MSE")
         ax.set_title(title, pad=8)
         ax.set_axisbelow(True)
@@ -152,12 +161,14 @@ def main() -> None:
         )
         print(f"{tag} {title:34s}: h*={h_opt:.4f}, min_norm_cv_mse={norm_mse[idx_opt]:.3e}")
 
-    fig.savefig(OUT_DIR / "cv_bandwidth_all7.png", dpi=260, bbox_inches="tight", facecolor="white")
-    fig.savefig(OUT_DIR / "cv_bandwidth_all7.pdf", bbox_inches="tight", facecolor="white")
-    fig.savefig(OUT_DIR / "cv_bandwidth_all7.eps", format="eps", bbox_inches="tight", facecolor="white")
+    stem = f"cv_bandwidth_all{len(cases)}"
+    for ext in ("png", "pdf", "eps"):
+        fig.savefig(OUT_DIR / f"{stem}.{ext}", dpi=260, bbox_inches="tight", facecolor="white")
     plt.close(fig)
-    print("Saved cv_bandwidth_all7.png / .pdf / .eps")
+    print(f"Saved {stem}.png / .pdf / .eps")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--with-dixit", action="store_true")
+    main(parser.parse_args().with_dixit)

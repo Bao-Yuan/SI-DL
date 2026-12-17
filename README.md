@@ -8,7 +8,7 @@ School of Engineering Sciences, University of Chinese Academy of Sciences
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-536e70?style=flat-square)](SI-DL-main/requirements.txt)
 [![Core code](https://img.shields.io/badge/Core-SI__DL.py-087f8c?style=flat-square)](SI-DL-main/SI_DL.py)
-[![Benchmarks](https://img.shields.io/badge/Benchmarks-8_cases-245b78?style=flat-square)](#benchmarks)
+[![Benchmarks](https://img.shields.io/badge/Benchmarks-9_cases-245b78?style=flat-square)](#benchmarks)
 
 [Overview](#research-overview) · [Method](#method) · [Benchmarks](#benchmarks) · [Run locally](#run-locally) · [Citation](#citation)
 
@@ -18,7 +18,7 @@ School of Engineering Sciences, University of Chinese Academy of Sciences
 
 Dimensional analysis based on the Buckingham–Π theorem transforms dimensional physical relationships into dimensionless groups, but the admissible dimensionless coordinates are not unique and may still be high-dimensional. **Sobol-index-based dimensionless learning (SI-DL)** is a variance-guided, model-free framework for identifying dominant dimensionless groups directly from data.
 
-Rather than evaluating candidate groups through a prescribed regression model or an indirect information-theoretic proxy, SI-DL scores each candidate dimensionless representation by the fraction of output variance explained by its conditional expectation (the Sobol index). The accompanying paper validates SI-DL across a mathematical benchmark (heteroscedastic noise, small samples, and outliers), laser keyhole melting experiments, turbulent pipe flow (Colebrook–White and Nikuradse rough-pipe data), the chaotic Malkus–Howard–Lorenz waterwheel, and four canonical physics benchmarks.
+Rather than evaluating candidate groups through a prescribed regression model or an indirect information-theoretic proxy, SI-DL scores each candidate dimensionless representation by the fraction of output variance explained by its conditional expectation (the Sobol index). The accompanying paper validates SI-DL across a mathematical benchmark (heteroscedastic noise, small samples, and outliers), laser keyhole melting experiments, turbulent pipe flow (Colebrook–White and Nikuradse rough-pipe data), the chaotic Malkus–Howard–Lorenz waterwheel, and five additional physical benchmarks including turbulent skin friction across pressure-gradient regimes.
 
 ## Method
 
@@ -54,7 +54,7 @@ Key properties:
 | Pipe flow | Colebrook–White equation (2D basis invariance) | 10,000 | [colebrook.ipynb](Colebrook/colebrook.ipynb) | [csv](Colebrook/csv/) | [Fig. 6](Colebrook/figures/topview.png) |
 | Pipe flow | Nikuradse rough-pipe experimental dataset | 436 | [nikuradse.ipynb](Nikuradse/nikuradse.ipynb) | [data](Nikuradse/data/) · [csv](Nikuradse/csv/) | [Fig. 7](Nikuradse/figures/nikuradse_4panel.png) |
 | Dynamical system | Malkus–Howard–Lorenz chaotic waterwheel | 10,000 | [malkus.ipynb](Malkus/malkus.ipynb) | [csv](Malkus/csv/) | Table IV |
-| Additional cases | Rayleigh · Blasius · Rayleigh–Bénard · MHD | 182–1,000 | [rayleigh](Rayleigh/rayleigh.ipynb) · [blasius](Blasius/blasius.ipynb) · [benard](Benard/benard.ipynb) · [mhd](MHD/mhd.ipynb) | [Rayleigh](Rayleigh/) · [Blasius](Blasius/) · [Benard](Benard/) · [MHD](MHD/) | [Fig. 8](summary_figures/Addition.png) |
+| Additional cases | Rayleigh · Blasius · Rayleigh–Bénard · MHD · Turbulent skin friction | 182–1,000 | [rayleigh](Rayleigh/rayleigh.ipynb) · [blasius](Blasius/blasius.ipynb) · [benard](Benard/benard.ipynb) · [mhd](MHD/mhd.ipynb) · [dixit](Dixit/Dixit.ipynb) | [Rayleigh](Rayleigh/) · [Blasius](Blasius/) · [Benard](Benard/) · [MHD](MHD/) · [Dixit](Dixit/) | [Fig. 8](summary_figures/Addition.png) |
 
 ![Validation on the Nikuradse rough-pipe dataset](Nikuradse/figures/nikuradse_4panel.png)
 

@@ -8,5 +8,9 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 
-# Private peer-review rebuttal materials (kept locally only)
+# Private peer-review rebuttal materials & local scratch experiments
 Rebuttal/
+TBL_wall_shear/
+summary_figures/overleaf/
+summary_figures/Addition_Overleaf.zip
+summary_figures/Addition_Overleaf_preview.pdf
